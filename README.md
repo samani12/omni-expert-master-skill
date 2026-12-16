@@ -1,40 +1,98 @@
-# OMNI EXPERT — Master Skill
+# OMNI EXPERT — Multi-Provider Agent Platform
 
-A portable, modular multi-domain skill framework for Claude, ChatGPT, and other assistant platforms that support instruction files, tool calling, or agent workflows.
+OMNI EXPERT is an open-source, modular AI orchestration project. It combines specialist routing, a portable master skill, multi-provider model adapters, conversation memory, an HTTP API, and approval-first operating rules.
 
-**Mode:** Autonomous with approval gates. The system may plan, research, analyze, draft, and prepare changes independently. It must request explicit approval before irreversible, external, financial, privacy-sensitive, security-sensitive, or safety-critical actions.
+**Important:** OMNI EXPERT is an orchestration layer, not a newly trained foundation model. Its quality depends on the selected provider/model, prompts, connected tools, data, and evaluations. It is designed to become stronger than a single general assistant on selected workflows through specialization and reliable integrations—not to claim universal superiority over Claude or ChatGPT.
 
-## What it includes
+## Current capabilities (v0.2.0)
 
-- `SKILL.md`: platform-neutral master skill instructions.
-- `agents/`: specialist role definitions and routing policy.
-- `skills/`: reusable specialist playbooks (research, OSINT, technical, software, business, marketing, data, automation, intelligence analysis).
-- `schemas/`: task and approval contracts.
-- `src/omni_expert/`: lightweight Python routing and policy reference implementation.
-- `examples/`: sample requests and expected routing.
-- `.github/workflows/`: CI checks.
+- Provider adapters: OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible endpoints.
+- Automatic specialist routing across technical work, research, OSINT, software, business, marketing, data, and automation.
+- SQLite conversation history.
+- Optional second-pass answer review (`OMNI_REVIEW_PASS=true`).
+- FastAPI endpoint: `POST /v1/chat`; health endpoint: `GET /health`.
+- Approval-first policy: external, irreversible, financial, sensitive, and production actions require explicit approval.
+- Python tests and GitHub Actions CI.
 
 ## Quick start
 
-1. Read `SKILL.md` and adapt the platform-specific installation section.
-2. Copy the skill directory into the target assistant's supported skill/instructions location, or paste the master instructions into a custom assistant's system instructions.
-3. Enable only tools/connectors you trust. Never paste API keys into prompts or commit them.
-4. Configure `policy.yaml` for your environment.
-5. Run the local reference router:
+Requires Python 3.10+.
 
 ```bash
-python -m pip install -e .
-python -m omni_expert.cli "Research battery recycling regulations in Morocco"
+git clone https://github.com/samani12/omni-expert-master-skill.git
+cd omni-expert-master-skill
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell:
+# .venv\\Scripts\\Activate.ps1
+pip install -e .
+cp .env.example .env
 ```
 
-## Platform notes
+Edit `.env` and set:
+- `OMNI_PROVIDER`: `openai`, `anthropic`, `gemini`, or `openai_compatible`
+- `OMNI_MODEL`: a model identifier supported by that provider
+- `OMNI_API_KEY`: your own provider API key
+- `OMNI_HOST_API_KEY`: a long random secret for protecting the local API
 
-Skill packaging is not identical across vendors. `SKILL.md` is the canonical portable specification; use `docs/platform-adapters.md` to map it to each product. Tool access, memory, and autonomous execution depend on the host platform and its permissions.
+Never commit `.env` or expose the API to the public internet without HTTPS, authentication, rate limits, and operational monitoring.
 
-## Safety model
+Start the API:
 
-Autonomy is not unrestricted authority. See `docs/autonomy-and-approvals.md`. The agent must distinguish recommendations from actions, verify high-impact facts, minimize data, and stop when a task requires licensed professional judgment or on-site inspection.
+```bash
+uvicorn omni_expert.api:app --app-dir src --host 127.0.0.1 --port 8000
+```
+
+Health check:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Chat request (replace the example secret):
+
+```bash
+curl http://127.0.0.1:8000/v1/chat \\\
+  -H "Authorization: Bearer change-this-local-api-key" \\\
+  -H "Content-Type: application/json" \\\
+  -d '{"message":"Build a launch plan for a small service business","conversation_id":"demo"}'
+```
+
+Run tests:
+
+```bash
+pip install pytest
+PYTHONPATH=src pytest -q
+```
+
+## Architecture
+
+- `SKILL.md`: platform-neutral master behavior.
+- `agents/` and `skills/`: specialist roles and playbooks.
+- `src/omni_expert/providers.py`: provider API adapters.
+- `src/omni_expert/engine.py`: route → context → model → optional review.
+- `src/omni_expert/memory.py`: local SQLite conversation history.
+- `src/omni_expert/api.py`: HTTP interface.
+- `policy.yaml` and `docs/autonomy-and-approvals.md`: boundaries and approval gates.
+
+## Roadmap
+
+1. Tool registry with strict schemas, allowlists, timeouts, and audit logs.
+2. Planner/executor/verifier workflow with task state and bounded retries.
+3. Retrieval-augmented knowledge with source provenance and user-controlled memory.
+4. Model selection and fallback based on measured task performance, latency, and cost.
+5. Evaluation benchmark covering factuality, coding, technical troubleshooting, multilingual quality, tool correctness, safety, and cost.
+6. Web dashboard, user authentication, per-user isolation, and deployment hardening.
+
+## Limitations
+
+- Provider API keys and usage charges are the user's responsibility.
+- The current runtime makes model calls; it does not yet include general-purpose browser/computer control or arbitrary tool execution.
+- Specialist routing is currently a transparent keyword-based baseline, not a learned classifier.
+- The review pass is a second model call, not an independent guarantee of correctness.
+- The API is a development starting point; production deployment needs stronger authentication, rate limiting, observability, data-retention controls, and security review.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. See `LICENSE`.
