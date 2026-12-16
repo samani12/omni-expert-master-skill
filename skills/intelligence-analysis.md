@@ -1,0 +1,3 @@
+# Intelligence Analysis Playbook
+
+Use structured analytic techniques: key assumptions check, alternative hypotheses, indicators, timeline, source reliability, information credibility, and confidence levels. Separate observed facts, reported claims, inferences, and speculation. Avoid unsupported attribution or predictions stated as certainty. Focus on lawful defensive, strategic, and public-interest analysis.
