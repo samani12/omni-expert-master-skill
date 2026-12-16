@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: omni-expert-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -e .
+    startCommand: uvicorn omni_expert.api:app --app-dir src --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: OMNI_HOST_API_KEY
+        sync: false
+      - key: OMNI_OPENAI_API_KEY
+        sync: false
+      - key: OMNI_OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: OMNI_ANTHROPIC_API_KEY
+        sync: false
+      - key: OMNI_ANTHROPIC_MODEL
+        value: claude-3-5-haiku-latest
+      - key: OMNI_GEMINI_API_KEY
+        sync: false
+      - key: OMNI_GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: OMNI_ROUTE_DEFAULT
+        value: openai
+      - key: OMNI_ROUTE_RESEARCH
+        value: anthropic
+      - key: OMNI_ROUTE_TECHNICAL
+        value: gemini
+      - key: OMNI_FALLBACK_ORDER
+        value: openai,anthropic,gemini
+      - key: OMNI_DATABASE_PATH
+        value: /tmp/omni_expert.sqlite3
+      - key: OMNI_REVIEW_PASS
+        value: "false"
