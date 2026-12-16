@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omni-expert-master-skill"
-version = "1.0.0"
-description = "Portable multi-domain expert skill framework"
+version = "0.2.0"
+description = "Portable multi-provider expert orchestration platform"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "OMNI EXPERT contributors"}]
-dependencies = []
+dependencies = ["fastapi>=0.110", "uvicorn[standard]>=0.27", "httpx>=0.27", "pydantic>=2.6", "python-dotenv>=1.0"]
 
 [project.scripts]
 omni-expert = "omni_expert.cli:main"
