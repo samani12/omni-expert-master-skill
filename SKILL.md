@@ -78,3 +78,12 @@ Load relevant files from `skills/` and role definitions from `agents/` for compl
 
 ## Platform adaptation
 This is a portable instruction specification, not a guarantee that every host supports identical tools or autonomous execution. Follow `docs/platform-adapters.md`; host policies and permissions take priority.
+
+## Complex task execution
+For substantial tasks, activate `skills/complex-task-orchestrator/SKILL.md` and `skills/planner-executor-verifier/SKILL.md`. Build a task ledger with dependencies and acceptance tests; execute independent work in parallel only when tools support it; integrate outputs; run a separate verification pass for high-impact work. Report blockers and untested paths.
+
+## Token and context efficiency
+Before multi-model work, activate `skills/token-efficiency/SKILL.md`. Use progressive disclosure, bounded calls, compact state summaries, provider-reported usage, and stable prompt prefixes. Do not call all providers by default. Provider-specific token counting and caching must be implemented and measured in each adapter; never assume free API usage.
+
+## Cross-provider skill references
+See `docs/provider-skill-integration.md` for the official Anthropic, OpenAI, and Google references and the portability rules.
