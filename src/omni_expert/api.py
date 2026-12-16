@@ -24,7 +24,9 @@ def get_engine():
 
 def authorize(authorization: str | None):
     expected = os.getenv("OMNI_HOST_API_KEY", "")
-    if expected and authorization != f"Bearer {expected}":
+    if not expected:
+        raise HTTPException(status_code=503, detail="Set OMNI_HOST_API_KEY before using the chat endpoint.")
+    if authorization != f"Bearer {expected}":
         raise HTTPException(status_code=401, detail="Invalid API key")
 
 @app.get("/health")
