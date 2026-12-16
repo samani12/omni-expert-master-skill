@@ -1,6 +1,7 @@
 """Hybrid model selection with per-domain routing and safe provider failover."""
 from __future__ import annotations
 import os
+import httpx
 from .providers import (
     AnthropicProvider, GeminiProvider, OpenAICompatibleProvider,
     ModelProvider, ProviderError,
@@ -128,8 +129,9 @@ class HybridProvider(ModelProvider):
                 result = await self.providers[name].complete(system, messages)
                 self.last_used = name
                 return result
-            except ProviderError as exc:
-                self.last_errors.append(f"{name}: {exc}")
+            except (ProviderError, httpx.HTTPError) as exc:
+                # Network failures must trigger the same bounded fallback as API errors.
+                self.last_errors.append(f"{name}: {type(exc).__name__}: {str(exc)[:300]}")
         raise ProviderError("All configured model providers failed: " + " | ".join(self.last_errors))
 
     async def complete(self, system: str, messages: list[dict[str, str]]) -> str:
