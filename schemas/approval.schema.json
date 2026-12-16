@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/omni-expert/approval.schema.json",
+  "title": "OMNI EXPERT Approval Request",
+  "type": "object",
+  "required": ["action", "target", "impact", "reversibility", "approval_required"],
+  "properties": {
+    "action": {"type": "string"},
+    "target": {"type": "string"},
+    "impact": {"type": "string"},
+    "reversibility": {"type": "string"},
+    "cost_or_data_exposure": {"type": "string"},
+    "approval_required": {"const": true}
+  },
+  "additionalProperties": false
+}
