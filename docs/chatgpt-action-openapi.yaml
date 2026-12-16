@@ -1,0 +1,71 @@
+openapi: 3.1.0
+info:
+  title: OMNI EXPERT Chat API
+  version: 0.3.0
+  description: Send a task to OMNI EXPERT for specialist routing and multi-provider execution.
+servers:
+  - url: https://YOUR-OMNI-EXPERT-DOMAIN
+    description: Replace with your deployed HTTPS API domain.
+paths:
+  /v1/chat:
+    post:
+      operationId: askOmniExpert
+      summary: Ask OMNI EXPERT
+      description: Routes the request to the configured specialist and model provider. Conversation context is retained when the same conversation_id is reused.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - message
+              properties:
+                message:
+                  type: string
+                  minLength: 1
+                  maxLength: 30000
+                  description: The task or question for OMNI EXPERT.
+                conversation_id:
+                  type: string
+                  maxLength: 100
+                  description: Optional stable ID to continue a conversation.
+      responses:
+        "200":
+          description: Completed answer from OMNI EXPERT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversation_id:
+                    type: string
+                  lead_specialist:
+                    type: string
+                  supporting_specialists:
+                    type: array
+                    items:
+                      type: string
+                  answer:
+                    type: string
+                  review_pass:
+                    type: boolean
+                  primary_provider:
+                    type: string
+                    nullable: true
+                  review_provider:
+                    type: string
+                    nullable: true
+        "401":
+          description: Invalid API key.
+        "502":
+          description: Configured model providers failed.
+        "503":
+          description: OMNI_HOST_API_KEY is not configured.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
