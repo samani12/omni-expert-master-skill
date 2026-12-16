@@ -41,8 +41,10 @@ class PlanExecutor:
         self.max_steps = max_steps
 
     async def run(self, plan: TaskPlan, *,
-                  approved_step_ids: set[str] | None = None) -> PlanResult:
+                  approved_step_ids: set[str] | None = None,
+                  completed_step_results: list[dict[str, Any]] | None = None) -> PlanResult:
         approved = approved_step_ids or set()
+        prior_results = completed_step_results or []
         if not plan.plan_id or not plan.goal.strip():
             raise ValueError("Plan requires a plan_id and a non-empty goal.")
         if len(plan.steps) > self.max_steps:
@@ -51,8 +53,15 @@ class PlanExecutor:
         if any(not value for value in step_ids) or len(set(step_ids)) != len(step_ids):
             raise ValueError("Plan step IDs must be non-empty and unique.")
 
-        result = PlanResult(plan_id=plan.plan_id, status="running")
+        known_ids = set(step_ids)
+        prior_ids = [item.get("step_id") for item in prior_results]
+        if any(step_id not in known_ids for step_id in prior_ids) or len(set(prior_ids)) != len(prior_ids):
+            raise ValueError("Completed step results must reference unique IDs in this plan.")
+        result = PlanResult(plan_id=plan.plan_id, status="running", completed_steps=list(prior_results))
+        completed_ids = set(prior_ids)
         for step in plan.steps:
+            if step.step_id in completed_ids:
+                continue
             try:
                 output = await self.registry.execute(
                     step.tool_name, step.arguments,
