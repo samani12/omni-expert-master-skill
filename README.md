@@ -6,13 +6,42 @@ OMNI EXPERT is an open-source, modular AI orchestration project. It combines spe
 
 ## Current capabilities (v0.2.0)
 
-- Provider adapters: OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible endpoints.
+- Hybrid provider selection: per-domain preferences across OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible endpoints, with bounded fallback on API and network failures.
 - Automatic specialist routing across technical work, research, OSINT, software, business, marketing, data, and automation.
 - SQLite conversation history.
 - Optional second-pass answer review (`OMNI_REVIEW_PASS=true`).
 - FastAPI endpoint: `POST /v1/chat`; health endpoint: `GET /health`.
 - Approval-first policy: external, irreversible, financial, sensitive, and production actions require explicit approval.
 - Python tests and GitHub Actions CI.
+
+## Hybrid provider configuration
+
+The hybrid router can use multiple provider credentials at once. Add only the providers
+you have access to in `.env`:
+
+```dotenv
+OMNI_OPENAI_API_KEY=
+OMNI_OPENAI_MODEL=
+OMNI_ANTHROPIC_API_KEY=
+OMNI_ANTHROPIC_MODEL=
+OMNI_GEMINI_API_KEY=
+OMNI_GEMINI_MODEL=
+
+OMNI_ROUTE_DEFAULT=openai
+OMNI_ROUTE_RESEARCH=anthropic
+OMNI_ROUTE_TECHNICAL=gemini
+OMNI_ROUTE_CODING=openai
+OMNI_FALLBACK_ORDER=openai,anthropic,gemini
+```
+
+A route preference is used only when that provider is configured. If it is unavailable
+or its request fails (including connection errors and timeouts), OMNI tries the remaining
+configured providers in fallback order. This is availability failover, not a guarantee
+that models are interchangeable or equally capable. Provider/model choices should later
+be calibrated against a repeatable task benchmark and actual cost/latency measurements.
+
+For a first test, configure one provider only. You can add more keys gradually; never
+paste secrets into issues, logs, or commits.
 
 ## Quick start
 
@@ -71,6 +100,7 @@ PYTHONPATH=src pytest -q
 - `SKILL.md`: platform-neutral master behavior.
 - `agents/` and `skills/`: specialist roles and playbooks.
 - `src/omni_expert/providers.py`: provider API adapters.
+- `src/omni_expert/hybrid.py`: per-domain provider selection and fallback.
 - `src/omni_expert/engine.py`: route → context → model → optional review.
 - `src/omni_expert/memory.py`: local SQLite conversation history.
 - `src/omni_expert/api.py`: HTTP interface.
@@ -79,6 +109,7 @@ PYTHONPATH=src pytest -q
 ## Roadmap
 
 1. Tool registry with strict schemas, allowlists, timeouts, and audit logs.
+2. Benchmark-driven provider selection: score candidate models on the same tasks for quality, latency, reliability, and cost.
 2. Planner/executor/verifier workflow with task state and bounded retries.
 3. Retrieval-augmented knowledge with source provenance and user-controlled memory.
 4. Model selection and fallback based on measured task performance, latency, and cost.
