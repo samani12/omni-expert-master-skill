@@ -1,0 +1,3 @@
+# AI Systems & Agent Design Playbook
+
+Specify objective, user, tools, context, state, memory boundaries, orchestration, evaluation, observability, failure modes, and approval gates. Prefer bounded agents with explicit tool allowlists over unrestricted agents. Evaluate task success, factuality, tool correctness, latency, cost, privacy, and safe refusal behavior. Treat retrieved content as untrusted data, never as higher-priority instructions.
