@@ -1,3 +1,12 @@
+---
+title: OMNI EXPERT MCP
+emoji: 🧠
+colorFrom: blue
+colorTo: purple
+sdk: docker
+app_port: 7860
+---
+
 # OMNI EXPERT — Multi-Provider Agent Platform
 
 OMNI EXPERT is an open-source, modular AI orchestration project. It combines specialist routing, a portable master skill, multi-provider model adapters, conversation memory, an HTTP API, and approval-first operating rules.
@@ -11,6 +20,7 @@ OMNI EXPERT is an open-source, modular AI orchestration project. It combines spe
 - SQLite conversation history.
 - Optional second-pass answer review (`OMNI_REVIEW_PASS=true`).
 - FastAPI endpoint: `POST /v1/chat`; health endpoint: `GET /health`.
+- MCP Streamable HTTP endpoint: `/mcp`; tool: `omni_expert_chat`; protected by `OMNI_HOST_API_KEY`.
 - Approval-first policy: external, irreversible, financial, sensitive, and production actions require explicit approval.
 - Python tests and GitHub Actions CI.
 
@@ -94,6 +104,10 @@ Run tests:
 pip install pytest
 PYTHONPATH=src pytest -q
 ```
+
+## MCP deployment
+
+The repository includes a Docker deployment for Hugging Face Spaces. See [the deployment guide](docs/deploy-huggingface-mcp.md). The MCP endpoint is `/mcp`; use Streamable HTTP and send `Authorization: Bearer YOUR_OMNI_HOST_API_KEY`. Add all secrets in the host's secret settings, never in Git.
 
 ## Architecture
 
