@@ -1,0 +1,23 @@
+mode: autonomous_with_approval_gates
+locale: auto
+max_specialists_default: 3
+require_source_verification_for_current_facts: true
+require_explicit_approval_for:
+  - send_message
+  - publish_content
+  - spend_money
+  - purchase_or_subscribe
+  - delete_or_overwrite
+  - deploy_to_production
+  - merge_protected_changes
+  - modify_customer_or_production_records
+  - change_permissions_or_access
+  - disclose_sensitive_data
+never_allow:
+  - credential_theft
+  - unauthorized_access
+  - covert_surveillance
+  - doxxing_or_stalking
+  - malware
+  - bypassing_safety_interlocks
+  - weapon_construction_or_harmful_targeting
