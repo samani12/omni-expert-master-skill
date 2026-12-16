@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/omni-expert/task.schema.json",
+  "title": "OMNI EXPERT Task",
+  "type": "object",
+  "required": ["goal", "status"],
+  "properties": {
+    "goal": {"type": "string", "minLength": 1},
+    "domains": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "constraints": {"type": "object"},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "actions": {"type": "array", "items": {"type": "object", "required": ["kind", "risk"], "properties": {"kind": {"type": "string"}, "risk": {"enum": ["low", "medium", "high", "critical"]}, "requires_approval": {"type": "boolean"}}}},
+    "status": {"enum": ["planned", "in_progress", "blocked", "completed", "needs_approval"]}
+  },
+  "additionalProperties": false
+}
