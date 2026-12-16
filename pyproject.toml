@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omni-expert-master-skill"
+version = "1.0.0"
+description = "Portable multi-domain expert skill framework"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "OMNI EXPERT contributors"}]
+dependencies = []
+
+[project.scripts]
+omni-expert = "omni_expert.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
