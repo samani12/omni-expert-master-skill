@@ -70,7 +70,10 @@ def test_plan_pauses_at_approval_and_resumes_exact_step():
     assert [s["step_id"] for s in first.completed_steps] == ["s1"]
     assert first.pending_approval["step_id"] == "s2"
 
-    resumed = asyncio.run(executor.run(plan, approved_step_ids={"s2"}))
+    resumed = asyncio.run(executor.run(
+        plan, approved_step_ids={"s2"},
+        completed_step_results=first.completed_steps,
+    ))
     assert resumed.status == "completed"
     assert [s["step_id"] for s in resumed.completed_steps] == ["s1", "s2"]
 
