@@ -75,9 +75,17 @@ class ToolRegistry:
 
         started = time.monotonic()
         try:
-            result = spec.handler(**arguments)
-            if inspect.isawaitable(result):
-                result = await asyncio.wait_for(result, timeout=spec.timeout_seconds)
+            if inspect.iscoroutinefunction(spec.handler):
+                result = await asyncio.wait_for(
+                    spec.handler(**arguments), timeout=spec.timeout_seconds
+                )
+            else:
+                result = await asyncio.wait_for(
+                    asyncio.to_thread(spec.handler, **arguments),
+                    timeout=spec.timeout_seconds,
+                )
+                if inspect.isawaitable(result):
+                    result = await asyncio.wait_for(result, timeout=spec.timeout_seconds)
             self._audit(name, "success", arguments, time.monotonic() - started)
             return result
         except asyncio.TimeoutError as exc:
