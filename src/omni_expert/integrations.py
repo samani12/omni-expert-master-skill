@@ -12,7 +12,7 @@ from typing import Any
 
 import httpx
 from fastapi import APIRouter, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 
 router = APIRouter()
 _chat_handler = None
@@ -170,7 +170,7 @@ async def verify_whatsapp_webhook(
 ):
     expected = os.getenv("WHATSAPP_VERIFY_TOKEN", "")
     if hub_mode == "subscribe" and expected and hmac.compare_digest(hub_verify_token or "", expected):
-        return int(hub_challenge) if (hub_challenge or "").isdigit() else hub_challenge
+        return PlainTextResponse(hub_challenge or "")
     raise HTTPException(403, "WhatsApp webhook verification failed")
 
 
@@ -179,10 +179,11 @@ async def receive_whatsapp_webhook(request: Request):
     body = await request.body()
     secret = os.getenv("META_APP_SECRET", "")
     signature = request.headers.get("X-Hub-Signature-256", "")
-    if secret:
-        expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(signature, expected):
-            raise HTTPException(401, "Invalid webhook signature")
+    if not secret:
+        raise HTTPException(503, "META_APP_SECRET is required to verify webhook signatures")
+    expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(signature, expected):
+        raise HTTPException(401, "Invalid webhook signature")
     data = await request.json()
     if os.getenv("WHATSAPP_AUTO_REPLY", "false").lower() != "true" or _chat_handler is None:
         return {"received": True, "auto_reply": False}
