@@ -30,7 +30,7 @@ All read API requests use `Authorization: Bearer YOUR_OMNI_HOST_API_KEY`.
 2. Configure OAuth consent and an OAuth client. Request the Business Profile management scope.
 3. Obtain a refresh token for the Google account that manages the verified M3alem-pro location.
 4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`.
-5. Set `GOOGLE_BUSINESS_LOCATION` to the exact resource name, e.g. `locations/123456789`.
+5. Set `GOOGLE_BUSINESS_LOCATION` to the exact resource name, e.g. `accounts/123456789/locations/987654321`.
 6. Confirm the account has API access/approval; OAuth credentials alone do not guarantee Business Profile API eligibility.
 
 ## Meta Ads and Instagram
