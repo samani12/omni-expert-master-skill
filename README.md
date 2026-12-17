@@ -13,7 +13,7 @@ OMNI EXPERT is an open-source, modular AI orchestration project. It combines spe
 
 **Important:** OMNI EXPERT is an orchestration layer, not a newly trained foundation model. Its quality depends on the selected provider/model, prompts, connected tools, data, and evaluations. It is designed to become stronger than a single general assistant on selected workflows through specialization and reliable integrations—not to claim universal superiority over Claude or ChatGPT.
 
-## Current capabilities (v0.2.0)
+## Current capabilities (v0.4.0)
 
 - Hybrid provider selection: per-domain preferences across OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible endpoints, with bounded fallback on API and network failures.
 - Automatic specialist routing across technical work, research, OSINT, software, business, marketing, data, and automation.
@@ -21,6 +21,7 @@ OMNI EXPERT is an open-source, modular AI orchestration project. It combines spe
 - Optional second-pass answer review (`OMNI_REVIEW_PASS=true`).
 - FastAPI endpoint: `POST /v1/chat`; health endpoint: `GET /health`.
 - MCP Streamable HTTP endpoint: `/mcp`; tool: `omni_expert_chat`; protected by `OMNI_HOST_API_KEY`.
+- Mobile-ready web dashboard at `/dashboard` with API-key session storage and integration status.
 - Approval-first policy: external, irreversible, financial, sensitive, and production actions require explicit approval.
 - Python tests and GitHub Actions CI.
 
@@ -129,6 +130,10 @@ The repository includes a Docker deployment for Hugging Face Spaces. See [the de
 4. Model selection and fallback based on measured task performance, latency, and cost.
 5. Evaluation benchmark covering factuality, coding, technical troubleshooting, multilingual quality, tool correctness, safety, and cost.
 6. Web dashboard, user authentication, per-user isolation, and deployment hardening.
+
+## Business channel integrations
+
+Optional adapters are available for Google Business Profile, Meta Ads campaign reporting, Instagram professional profile metrics, and WhatsApp Cloud API webhooks. Read [the integration setup guide](docs/business-integrations.md) before configuring provider credentials. All secrets belong in the hosting provider's secret settings, never in Git. Publishing Google Business posts requires an explicit approval header; WhatsApp auto-replies are disabled by default. The dashboard reports configuration readiness, not verified provider authentication.
 
 ## Limitations
 
