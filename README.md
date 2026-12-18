@@ -131,6 +131,10 @@ The repository includes a Docker deployment for Hugging Face Spaces. See [the de
 5. Evaluation benchmark covering factuality, coding, technical troubleshooting, multilingual quality, tool correctness, safety, and cost.
 6. Web dashboard, user authentication, per-user isolation, and deployment hardening.
 
+## Marketplace AI Commerce
+
+A design specification for product intake, AI listing generation, explainable pricing, inventory, supported messaging, and policy-compliant publishing is available in [docs/marketplace-ai-commerce.md](docs/marketplace-ai-commerce.md). Marketplace partner publishing is gated on Meta partner eligibility; ordinary sellers use a prepared manual-publish package unless access is confirmed.
+
 ## Business channel integrations
 
 Optional adapters are available for Google Business Profile, Meta Ads campaign reporting, Instagram professional profile metrics, and WhatsApp Cloud API webhooks. Read [the integration setup guide](docs/business-integrations.md) before configuring provider credentials. All secrets belong in the hosting provider's secret settings, never in Git. Publishing Google Business posts requires an explicit approval header; WhatsApp auto-replies are disabled by default. The dashboard reports configuration readiness, not verified provider authentication.
