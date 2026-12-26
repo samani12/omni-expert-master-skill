@@ -42,7 +42,7 @@ def authorize(authorization: str | None):
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "omni-expert", "version": "0.2.0"}
+    return {"status": "ok", "service": "omni-expert", "version": "0.4.0"}
 
 @app.post("/v1/chat")
 async def chat(request: ChatRequest, authorization: str | None = Header(default=None)):
