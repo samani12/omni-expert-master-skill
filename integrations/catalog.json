@@ -1,0 +1,15 @@
+{
+  "version":"1.0.0",
+  "policy":"Official APIs only. Connectors remain disabled until the owner grants credentials and OAuth scopes.",
+  "connectors":[
+    {"id":"google-search-console","name":"Google Search Console","purpose":["search performance","indexing inspection"],"auth":"Google OAuth2","access":"Owner-authorized property"},
+    {"id":"google-business-profile","name":"Google Business Profile","purpose":["locations","reviews","posts","insights"],"auth":"Google OAuth2","access":"Eligible verified profile; owner approval for writes"},
+    {"id":"google-analytics-4","name":"Google Analytics 4","purpose":["traffic","events","conversions"],"auth":"Google OAuth2","access":"Owner-authorized property"},
+    {"id":"meta-graph","name":"Meta Graph API","purpose":["Facebook Pages","Instagram professional accounts","insights"],"auth":"Meta OAuth2","access":"App review and granted scopes may apply; approve publishing and ads"},
+    {"id":"tiktok-business","name":"TikTok for Business","purpose":["approved analytics","publishing where available"],"auth":"TikTok OAuth2","access":"Product, region and app approval dependent"},
+    {"id":"github","name":"GitHub","purpose":["repositories","issues","pull requests","CI"],"auth":"GitHub App or fine-grained token","access":"Free tiers available; branch and PR changes approval-gated"},
+    {"id":"wordpress","name":"WordPress REST API","purpose":["pages","posts","media"],"auth":"Application Password or OAuth","access":"Depends on host and plan; publish requires approval"},
+    {"id":"ollama","name":"Ollama","purpose":["local model inference","embeddings"],"auth":"Local endpoint","access":"No hosted API fee; needs a computer and hardware"},
+    {"id":"searxng","name":"SearXNG","purpose":["metasearch"],"auth":"Instance policy","access":"Open source; self-hosting resources required"}
+  ]
+}
