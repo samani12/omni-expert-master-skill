@@ -105,7 +105,7 @@ async def audit(project_id:int,authorization:str|None=Header(default=None)):
   if not p: raise HTTPException(404,"Project not found")
  try:
   url=public_url(p["website"])
-  async with httpx.AsyncClient(timeout=15,follow_redirects=True,headers={"User-Agent":"OMNI-Agency-Audit/1.0"}) as client: r=await client.get(url)
+  async with httpx.AsyncClient(timeout=15,follow_redirects=False,headers={"User-Agent":"OMNI-Agency-Audit/1.0"}) as client: r=await client.get(url)
   public_url(str(r.url))
   soup=BeautifulSoup(r.text[:1500000],"html.parser")
   title=soup.title.get_text(" ",strip=True) if soup.title else ""
