@@ -6,10 +6,21 @@ from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 from .engine import OmniEngine
 from .providers import ProviderError
+from fastapi.responses import FileResponse
+from pathlib import Path
+from .agency import router as agency_router
 
 load_dotenv()
-app = FastAPI(title="OMNI EXPERT API", version="0.2.0",
-              description="Multi-provider expert orchestration API")
+app = FastAPI(title="OMNI EXPERT API", version="0.4.0",
+              description="OMNI EXPERT multi-agent platform and M3ALEM-PRO AI Agency")
+app.include_router(agency_router)
+
+@app.get("/agency-ui", include_in_schema=False)
+async def agency_ui():
+    page = Path(__file__).resolve().parents[2] / "dashboard" / "agency.html"
+    if not page.exists():
+        raise HTTPException(status_code=404, detail="Agency dashboard file is missing")
+    return FileResponse(page, media_type="text/html")
 _engine = None
 
 class ChatRequest(BaseModel):
