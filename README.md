@@ -1,59 +1,50 @@
 ---
-title: OMNI EXPERT MCP
-emoji: 🧠
+title: M3ALEM-PRO AI AGENCY
+emoji: 🧰
 colorFrom: blue
-colorTo: purple
+colorTo: yellow
 sdk: docker
 app_port: 7860
 ---
 
-# OMNI EXPERT — Multi-Provider Agent Platform
+# M3ALEM-PRO AI AGENCY · OMNI EXPERT
 
-OMNI EXPERT is an open-source, modular AI orchestration project. It combines specialist routing, a portable master skill, multi-provider model adapters, conversation memory, an HTTP API, and approval-first operating rules.
+A multi-specialist agency workspace for software development, SEO/GEO, content, social media, research and quality assurance.
 
-**Important:** OMNI EXPERT is an orchestration layer, not a newly trained foundation model. Its quality depends on the selected provider/model, prompts, connected tools, data, and evaluations. It is designed to become stronger than a single general assistant on selected workflows through specialization and reliable integrations—not to claim universal superiority over Claude or ChatGPT.
+## Included
 
-## Current capabilities (v0.2.0)
+- FastAPI workspace API protected by `OMNI_HOST_API_KEY`.
+- Browser dashboard at `/agency-ui`.
+- Seven specialist roles and seven versioned skill packs.
+- Client project registry and SQLite task ledger.
+- Structured work-plan generator.
+- Basic single-page public website audit (title, description, H1, image alt, canonical and HTTP status).
+- Connector catalogue for Google Search Console, Google Business Profile, GA4, Meta/Instagram, TikTok, GitHub, WordPress, Ollama and SearXNG.
+- Approval-first rules for publishing, external messages, ad spend, deletion, production deployment and access changes.
 
-- Hybrid provider selection: per-domain preferences across OpenAI, Anthropic Claude, Google Gemini, and OpenAI-compatible endpoints, with bounded fallback on API and network failures.
-- Automatic specialist routing across technical work, research, OSINT, software, business, marketing, data, and automation.
-- SQLite conversation history.
-- Optional second-pass answer review (`OMNI_REVIEW_PASS=true`).
-- FastAPI endpoint: `POST /v1/chat`; health endpoint: `GET /health`.
-- MCP Streamable HTTP endpoint: `/mcp`; tool: `omni_expert_chat`; protected by `OMNI_HOST_API_KEY`.
-- Approval-first policy: external, irreversible, financial, sensitive, and production actions require explicit approval.
-- Python tests and GitHub Actions CI.
+**Current limitation:** this is an agency workspace and planning foundation, not a fully autonomous team of live AI workers. The planner currently creates a deterministic task plan; it does not call a model for every task. External connectors are catalogue entries until their official integrations are implemented and authorized. A task marked done is not proof that an external action occurred.
 
-## Hybrid provider configuration
+## Free-first deployment on Hugging Face Spaces
 
-The hybrid router can use multiple provider credentials at once. Add only the providers
-you have access to in `.env`:
+This repository is configured for a Docker Space (port 7860). Create a new Docker Space and connect/import this GitHub repository.
 
-```dotenv
-OMNI_OPENAI_API_KEY=
-OMNI_OPENAI_MODEL=
-OMNI_ANTHROPIC_API_KEY=
-OMNI_ANTHROPIC_MODEL=
-OMNI_GEMINI_API_KEY=
-OMNI_GEMINI_MODEL=
+In Space Settings, add a **Secret**:
+- `OMNI_HOST_API_KEY`: a long random value generated privately by you.
 
-OMNI_ROUTE_DEFAULT=openai
-OMNI_ROUTE_RESEARCH=anthropic
-OMNI_ROUTE_TECHNICAL=gemini
-OMNI_ROUTE_CODING=openai
-OMNI_FALLBACK_ORDER=openai,anthropic,gemini
-```
+Do not add provider keys unless you knowingly choose a paid or limited hosted model. For zero API spend, run a local model with Ollama on a computer you control; a free hosted Space does not include unlimited free LLM inference.
 
-A route preference is used only when that provider is configured. If it is unavailable
-or its request fails (including connection errors and timeouts), OMNI tries the remaining
-configured providers in fallback order. This is availability failover, not a guarantee
-that models are interchangeable or equally capable. Provider/model choices should later
-be calibrated against a repeatable task benchmark and actual cost/latency measurements.
+After the Space builds, open:
+- `https://YOUR-SPACE.hf.space/agency-ui` — dashboard.
+- `https://YOUR-SPACE.hf.space/health` — health check.
+- `https://YOUR-SPACE.hf.space/docs` — API docs.
 
-For a first test, configure one provider only. You can add more keys gradually; never
-paste secrets into issues, logs, or commits.
+Enter the same secret in the dashboard connection field. Keep it private.
 
-## Quick start
+### Free-hosting caveats
+
+Free Space hardware may sleep when idle, have resource limits and may not provide durable local disk storage. SQLite is stored inside the container filesystem and may reset after rebuilds/restarts. Do not store sensitive customer records or use as a production CRM until persistent storage, backups, per-user authentication, rate limits and a security review are added.
+
+## Local development
 
 Requires Python 3.10+.
 
@@ -61,82 +52,41 @@ Requires Python 3.10+.
 git clone https://github.com/samani12/omni-expert-master-skill.git
 cd omni-expert-master-skill
 python -m venv .venv
-# Linux/macOS:
-source .venv/bin/activate
-# Windows PowerShell:
-# .venv\\Scripts\\Activate.ps1
 pip install -e .
-cp .env.example .env
 ```
 
-Edit `.env` and set:
-- `OMNI_PROVIDER`: `openai`, `anthropic`, `gemini`, or `openai_compatible`
-- `OMNI_MODEL`: a model identifier supported by that provider
-- `OMNI_API_KEY`: your own provider API key
-- `OMNI_HOST_API_KEY`: a long random secret for protecting the local API
-
-Never commit `.env` or expose the API to the public internet without HTTPS, authentication, rate limits, and operational monitoring.
-
-Start the API:
+Set `OMNI_HOST_API_KEY` in your environment, then run:
 
 ```bash
 uvicorn omni_expert.api:app --app-dir src --host 127.0.0.1 --port 8000
 ```
 
-Health check:
+Open `http://127.0.0.1:8000/agency-ui`.
 
-```bash
-curl http://127.0.0.1:8000/health
-```
+## API endpoints
 
-Chat request (replace the example secret):
+All `/agency/*` endpoints require `Authorization: Bearer YOUR_OMNI_HOST_API_KEY`.
 
-```bash
-curl http://127.0.0.1:8000/v1/chat \\\
-  -H "Authorization: Bearer change-this-local-api-key" \\\
-  -H "Content-Type: application/json" \\\
-  -d '{"message":"Build a launch plan for a small service business","conversation_id":"demo"}'
-```
+- `GET /agency/agents`
+- `GET /agency/projects`
+- `POST /agency/projects` with `{"name":"M3ALEM-PRO","website":"https://example.com","context":"..." }`
+- `POST /agency/projects/{id}/plan` with `{"goal":"..." }`
+- `POST /agency/projects/{id}/audit`
+- `GET /agency/tasks`
+- `PATCH /agency/tasks/{id}` with `{"status":"in_progress"}`
+- `GET /agency/skills`
 
-Run tests:
+## Security
 
-```bash
-pip install pytest
-PYTHONPATH=src pytest -q
-```
+- Website audit permits only public HTTP(S) destinations and blocks local/private IPs.
+- Keep API keys in host secret settings, never in Git.
+- Use official APIs and minimum OAuth scopes.
+- Publishing, messaging, ad spend, deletion and production deployment remain approval-gated.
+- Review third-party repositories and skill files before importing or executing.
 
-## MCP deployment
+## Initial project context
 
-The repository includes a Docker deployment for Hugging Face Spaces. See [the deployment guide](docs/deploy-huggingface-mcp.md). The MCP endpoint is `/mcp`; use Streamable HTTP and send `Authorization: Bearer YOUR_OMNI_HOST_API_KEY`. Add all secrets in the host's secret settings, never in Git.
-
-## Architecture
-
-- `SKILL.md`: platform-neutral master behavior.
-- `agents/` and `skills/`: specialist roles and playbooks.
-- `src/omni_expert/providers.py`: provider API adapters.
-- `src/omni_expert/hybrid.py`: per-domain provider selection and fallback.
-- `src/omni_expert/engine.py`: route → context → model → optional review.
-- `src/omni_expert/memory.py`: local SQLite conversation history.
-- `src/omni_expert/api.py`: HTTP interface.
-- `policy.yaml` and `docs/autonomy-and-approvals.md`: boundaries and approval gates.
-
-## Roadmap
-
-1. Tool registry with strict schemas, allowlists, timeouts, and audit logs.
-2. Benchmark-driven provider selection: score candidate models on the same tasks for quality, latency, reliability, and cost.
-2. Planner/executor/verifier workflow with task state and bounded retries.
-3. Retrieval-augmented knowledge with source provenance and user-controlled memory.
-4. Model selection and fallback based on measured task performance, latency, and cost.
-5. Evaluation benchmark covering factuality, coding, technical troubleshooting, multilingual quality, tool correctness, safety, and cost.
-6. Web dashboard, user authentication, per-user isolation, and deployment hardening.
-
-## Limitations
-
-- Provider API keys and usage charges are the user's responsibility.
-- The current runtime makes model calls; it does not yet include general-purpose browser/computer control or arbitrary tool execution.
-- Specialist routing is currently a transparent keyword-based baseline, not a learned classifier.
-- The review pass is a second model call, not an independent guarantee of correctness.
-- The API is a development starting point; production deployment needs stronger authentication, rate limiting, observability, data-retention controls, and security review.
+Designed around M3ALEM-PRO, a mobile technical maintenance business serving Marrakech and nearby areas. Verify business details before publishing public copy.
 
 ## License
 
