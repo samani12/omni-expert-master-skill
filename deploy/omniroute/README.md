@@ -65,7 +65,7 @@ omniroute connect http://127.0.0.1:20128
 Authenticate the CLI context with the OmniRoute management/access token when prompted. Run:
 
 ```sh
-./configure-fallback.sh
+sh ./configure-fallback.sh
 ```
 
 This creates a `priority` combo in the order Claude → DeepSeek → GLM → Gemini. OmniRoute handles retryable quota/rate-limit failures and skips unavailable/locked-out targets. Authentication errors, malformed requests and other non-retryable failures are not blindly retried. A streamed response cannot be switched after the first byte has been sent.
@@ -104,7 +104,7 @@ Restart Claude Code after changing environment variables. If `ANTHROPIC_AUTH_TOK
 ## 4. Test
 
 ```sh
-./test-fallback.sh
+sh ./test-fallback.sh
 ```
 
 The test checks `/healthz`, sends an Anthropic Messages request using the saved combo, and prints the `x-omniroute-fallback-attempts` header when available. A normal successful test proves the route works; it does not itself force a 429. To validate real failover, use a dedicated test provider account with a safely exhausted quota or a test connection configured to return a rate-limit response. Do not intentionally exhaust a production account.
