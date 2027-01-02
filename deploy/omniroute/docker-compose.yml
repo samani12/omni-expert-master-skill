@@ -15,7 +15,7 @@ services:
       retries: 3
 
   omniroute:
-    image: cheaperinference/omniroute:3.8.58
+    image: cheaperinference/omniroute:latest
     container_name: m3alem-omniroute
     restart: unless-stopped
     stop_grace_period: 40s
